@@ -45,7 +45,7 @@ warnings.filterwarnings("ignore", category=RuntimeWarning)
 
 # ---------- Fuente 1: invernadero real (ThingSpeak) ----------
 CHANNEL_ID = 972587
-N_REGISTROS = 2000
+N_REGISTROS = 200
 MAX_REGISTROS_THINGSPEAK = 8000
 MIN_REGISTROS = 10
 URL_FEED = f"https://api.thingspeak.com/channels/{CHANNEL_ID}/feeds.json"
