@@ -1191,7 +1191,7 @@ with gr.Blocks(title="Gemelo digital — Invernadero off-grid", **({} if _G6 els
             concurrencia = gr.HTML(construir_concurrencia_html())
 
         # ---------------------------------------------------- 5. CHAT AGÉNTICO N8N
-with gr.Tab("5️⃣ Chat Agéntico (n8n)"):
+        with gr.Tab("5️⃣ Chat Agéntico (n8n)"):
             gr.HTML(paso(f"<b>Consulta inteligente en tiempo real sobre ThingSpeak.</b> Conectado a <code>{WEBHOOK_N8N}</code> | Sesión activa: <code>{SESSION_ID_N8N[:8]}</code>"))
             gr.ChatInterface(
                 fn=consultarAgenteN8n,
