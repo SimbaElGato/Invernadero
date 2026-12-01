@@ -1059,14 +1059,47 @@ def tick_replay(velocidad, intervalo, demora):
 # ============================================================
 #  INTERFAZ GRADIO — 5 pestañas
 # ============================================================
+
+import joblib
+
+# Intenta cargar el modelo preentrenado globalmente al iniciar la app
+try:
+    MODELO_PREDICCION = joblib.load('modelo_temp.pkl')
+except:
+    MODELO_PREDICCION = None
+
 WEBHOOK_N8N = os.environ.get("WEBHOOK_N8N", "")
 SESSION_ID_N8N = str(uuid.uuid4())
 
 def consultarAgenteN8n(mensajeUsuario, historial):
+    # 1. Leer los datos actuales del simulador (Gemelo Digital)
+    vista = REPLAY.get("vista", {})
+    hum_actual = float(vista.get("hum_amb", 60.0) if pd.notna(vista.get("hum_amb")) else 60.0)
+    rad_actual = float(vista.get("rad_wm2", 0.0) if pd.notna(vista.get("rad_wm2")) else 0.0)
+    precip_actual = float(vista.get("precip_om", 0.0) if pd.notna(vista.get("precip_om")) else 0.0)
+    bat_actual = float(REPLAY.get("bateria_wh", 0.0)) / PARAMS["bateria_cap_wh"] * 100.0
+
+    # 2. Hacer la predicción con el modelo Random Forest
+    prediccion_temp = "No disponible"
+    if MODELO_PREDICCION is not None:
+        try:
+            entrada = pd.DataFrame([[hum_actual, rad_actual, precip_actual]], columns=['hum_amb', 'rad_wm2', 'precip_om'])
+            temp_futura = MODELO_PREDICCION.predict(entrada)[0]
+            prediccion_temp = f"{temp_futura:.1f} °C"
+        except Exception as e:
+            prediccion_temp = f"Error en predicción: {e}"
+
+    # 3. Empaquetar el contexto IA y enviarlo al Webhook de n8n
     payload = {
         "chatInput": mensajeUsuario,
-        "sessionId": SESSION_ID_N8N
+        "sessionId": SESSION_ID_N8N,
+        "contexto_ia": {
+            "prediccion_temperatura_futura": prediccion_temp,
+            "nivel_bateria_actual": f"{bat_actual:.1f}%",
+            "alerta": "Si la temperatura futura supera 30°C, advierte sobre alto consumo del ventilador y recomienda reservar batería."
+        }
     }
+    
     try:
         r = requests.post(WEBHOOK_N8N, json=payload, timeout=60)
         r.raise_for_status()
@@ -1079,6 +1112,68 @@ def consultarAgenteN8n(mensajeUsuario, historial):
         return str(datos)
     except Exception as error:
         return f"Error de conexión con n8n: {error}"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 CSS = r"""
 .gradio-container { background:#EEF2F7 !important; font-family:Arial,Helvetica,sans-serif !important; max-width:1400px !important; }
