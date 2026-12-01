@@ -2,3 +2,5 @@ gradio
 pandas
 numpy
 requests
+scikit-learn
+joblib
